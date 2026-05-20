@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background:#0f172a;
+            color:white;
+            min-height:100vh;
+        }
+
+        .container{
+            width:90%;
+            max-width:1000px;
+            margin:auto;
+            padding:30px 0;
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:30px;
+            color:#38bdf8;
+            font-size:42px;
+        }
+
+        .card{
+            background:#1e293b;
+            padding:25px;
+            border-radius:15px;
+            margin-bottom:25px;
+            box-shadow:0 0 15px rgba(0,0,0,0.3);
+        }
+
+        h2{
+            margin-bottom:15px;
+            color:#facc15;
+        }
+
+        input[type="file"]{
+            width:100%;
+            padding:15px;
+            border:none;
+            border-radius:10px;
+            margin-top:10px;
+            margin-bottom:15px;
+            background:white;
+            color:black;
+        }
+
+        textarea{
+            width:100%;
+            height:120px;
+            padding:15px;
+            border:none;
+            border-radius:10px;
+            margin-top:10px;
+            margin-bottom:15px;
+            resize:none;
+            font-size:16px;
+        }
+
+        .btn-group{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        button{
+            padding:12px 20px;
+            border:none;
+            border-radius:10px;
+            background:#38bdf8;
+            color:white;
+            font-size:15px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#0ea5e9;
+        }
+
+        .loading{
+            display:none;
+            margin-top:15px;
+            color:#facc15;
+            font-size:18px;
+        }
+
+        #response{
+            margin-top:20px;
+            background:#0f172a;
+            padding:20px;
+            border-radius:10px;
+            line-height:1.7;
+            white-space:pre-wrap;
+            min-height:150px;
+        }
+
+        footer{
+            text-align:center;
+            margin-top:40px;
+            color:#94a3b8;
+        }
+
+        @media(max-width:700px){
+
+            h1{
+                font-size:30px;
+            }
+
+            .btn-group{
+                flex-direction:column;
+            }
+
+            button{
+                width:100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📚 AI Study Assistant</h1>
+
+    <div class="card">
+
+        <h2>Upload Study Material</h2>
+
+        <input type="file" id="fileInput">
+
+        <button onclick="uploadFile()">Upload File</button>
+
+        <div class="loading" id="uploadLoading">
+            Uploading file...
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Ask AI Questions</h2>
+
+        <textarea id="question" placeholder="Ask anything from uploaded file..."></textarea>
+
+        <div class="btn-group">
+
+            <button onclick="askQuestion()">Ask AI</button>
+
+            <button onclick="generateSummary()">Summary</button>
+
+            <button onclick="generateMCQ()">MCQs</button>
+
+            <button onclick="generate1Mark()">1 Mark</button>
+
+            <button onclick="generate2Mark()">2 Mark</button>
+
+            <button onclick="generate4Mark()">4 Mark</button>
+
+            <button onclick="generate5Mark()">5 Mark</button>
+
+            <button onclick="generate7Mark()">7 Mark</button>
+
+        </div>
+
+        <div class="loading" id="aiLoading">
+            AI is generating answer...
+        </div>
+
+        <div id="response"></div>
+
+    </div>
+
+    <footer>
+        AI Study Assistant 🚀
+    </footer>
+
+</div>
+
+<script>
+
+// Production-safe: same origin as the deployed frontend/backend
+const API = "" 
+
+
+async function uploadFile(){
+
+    const fileInput = document.getElementById("fileInput")
+
+    if(fileInput.files.length === 0){
+        alert("Please select file")
+        return
+    }
+
+    document.getElementById("uploadLoading").style.display = "block"
+
+    const formData = new FormData()
+    formData.append("pdf", fileInput.files[0])
+
+    try{
+
+        const res = await fetch(API + "/upload-file",{
+            method:"POST",
+            body:formData
+        })
+
+
+        const data = await res.json()
+
+        document.getElementById("uploadLoading").style.display = "none"
+
+        if(data.message){
+            alert("Upload Success")
+        }else{
+            alert(data.error || "Upload Failed")
+        }
+
+    }catch(error){
+
+        document.getElementById("uploadLoading").style.display = "none"
+
+        alert("Server Error")
+        console.log(error)
+
+    }
+
+}
+
+async function askAI(promptText){
+
+    document.getElementById("aiLoading").style.display = "block"
+
+    document.getElementById("response").innerText = ""
+
+    try{
+
+        const res = await fetch(API + "/ask",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+                question:promptText
+            })
+
+        })
+
+        const data = await res.json()
+
+        document.getElementById("aiLoading").style.display = "none"
+
+        document.getElementById("response").innerText =
+        data.answer || data.error
+
+    }catch(error){
+
+        document.getElementById("aiLoading").style.display = "none"
+
+        alert("AI Error")
+
+        console.log(error)
+
+    }
+
+}
+
+function askQuestion(){
+
+    const question = document.getElementById("question").value
+
+    if(question === ""){
+        alert("Enter question")
+        return
+    }
+
+    askAI(question)
+
+}
+
+function renderAnswerFromEndpoint(endpoint, payload){
+
+    document.getElementById("aiLoading").style.display = "block"
+
+    document.getElementById("response").innerText = ""
+
+    fetch(API + endpoint,{
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json"
+
+        },
+
+        body:JSON.stringify(payload || {})
+
+    })
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        document.getElementById("aiLoading").style.display = "none"
+
+        document.getElementById("response").innerText = data.answer || data.error || "No response"
+
+    })
+
+    .catch(error => {
+
+        document.getElementById("aiLoading").style.display = "none"
+
+        alert("Server Error")
+
+        console.log(error)
+
+    })
+
+}
+
+function generateSummary(){
+
+    renderAnswerFromEndpoint("/summary", {num_sentences: 8})
+
+}
+
+function generateMCQ(){
+
+    renderAnswerFromEndpoint("/mcq", {num_questions: 20})
+
+}
+
+function generate1Mark(){
+
+    renderAnswerFromEndpoint("/marks", {marks: "1"})
+
+}
+
+
+
+function generate2Mark(){
+
+    renderAnswerFromEndpoint("/marks", {marks: "2 Marks"})
+
+}
+
+
+function generate4Mark(){
+
+    renderAnswerFromEndpoint("/marks", {marks: "4 Marks"})
+
+}
+
+function generate5Mark(){
+
+    renderAnswerFromEndpoint("/marks", {marks: "5 Marks"})
+
+}
+
+function generate7Mark(){
+
+    renderAnswerFromEndpoint("/marks", {marks: "7 Marks"})
+
+}
+
+
+</script>
+
+</body>
+</html>

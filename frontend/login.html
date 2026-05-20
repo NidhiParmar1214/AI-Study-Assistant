@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - AI Study Assistant</title>
+</head>
+<body>
+  <h1>AI Study Assistant Login</h1>
+
+  <input type="email" id="email" placeholder="Enter email"><br><br>
+  <input type="password" id="password" placeholder="Enter password"><br><br>
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+  <script>
+    function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (email === "" || password === "") {
+        document.getElementById("msg").innerText = "Please enter email and password";
+        return;
+      }
+
+      localStorage.setItem("user", email);
+      window.location.href = "dashboard.html";
+    }
+  </script>
+</body>
+</html>

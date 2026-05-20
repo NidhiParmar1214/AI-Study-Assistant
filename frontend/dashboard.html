@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard - AI Study Assistant</title>
+</head>
+<body>
+  <h1>Welcome to AI Study Assistant</h1>
+
+  <p id="user"></p>
+
+  <a href="index.html">
+    <button>Open Study Tools</button>
+  </a>
+
+  <br><br>
+
+  <button onclick="logout()">Logout</button>
+
+  <script>
+    const user = localStorage.getItem("user");
+
+    if (!user) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("user").innerText = "Logged in as: " + user;
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

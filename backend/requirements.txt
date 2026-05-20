@@ -1,0 +1,13 @@
+flask
+flask-cors
+python-dotenv
+pypdf
+openai
+requests
+scikit-learn
+numpy
+mongomock
+pytesseract
+Pillow
+gunicorn
+pytest
